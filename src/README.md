@@ -1,52 +1,138 @@
-# ReplyGrid Website Scraper 🤖
+# ReplyGrid AI Support System 🤖
 
-A robust, production-ready website scraping system designed to collect textual content from company websites. This forms the foundation of an AI-powered customer support agent that will answer user questions based on company knowledge.
+A robust, production-ready AI-powered customer support system with website scraping, vector database, and semantic search capabilities. Designed to answer user questions based on company knowledge from website content.
 
 ## 📋 Overview
 
-**ReplyGrid** is being built as a multi-channel AI customer support solution. This repository contains **Step 1: Website Crawling and Scraping** - the data collection module that prepares clean text data for future AI processing (RAG pipeline, vector embeddings, and chatbot deployment).
+**ReplyGrid** is a multi-channel AI customer support solution with intelligent web scraping, vector embedding storage, and semantic search API. This repository currently includes:
 
-### What This Module Does
+1. **Website Crawling & Scraping** - Intelligent content extraction from company websites
+2. **Vector Database** - PostgreSQL with pgvector for efficient semantic search
+3. **FastAPI Server** - RESTful API for semantic question answering
 
-- 🔍 **Intelligent Crawling**: Automatically discovers and crawls internal pages starting from a root URL
-- 📄 **Smart Content Extraction**: Extracts meaningful text content (headings, paragraphs, FAQs, descriptions)
-- 🧹 **Content Cleaning**: Filters out navigation, footers, scripts, and other non-content elements
-- 🌐 **Domain Boundary Respect**: Stays within the target domain, ignores external links
-- 💾 **Structured Storage**: Saves data in clean JSON format with metadata
-- ⚡ **Polite Crawling**: Implements delays and proper user-agent headers
-- 📊 **Detailed Statistics**: Tracks crawling progress and provides comprehensive reports
+### What This System Does
+
+- 🔍 **Intelligent Crawling**: Automatically discovers and crawls internal pages from a root URL
+- 📄 **Smart Content Extraction**: Extracts meaningful text content (headings, paragraphs, FAQs)
+- 🧠 **Vector Embeddings**: Converts text into semantic vectors using sentence-transformers
+- 🔎 **Semantic Search**: Finds relevant content using cosine similarity
+- 🚀 **FastAPI Integration**: RESTful API for real-time question answering
+- 💾 **Structured Storage**: PostgreSQL with pgvector extension
+- 📊 **Detailed Statistics**: Comprehensive tracking and reporting
 
 ## 🏗️ Architecture
 
 ```
 ReplyGrid/
-├── scraper/
-│   ├── __init__.py         # Package initialization
-│   ├── config.py           # Configuration management
-│   ├── crawler.py          # Main crawling logic
-│   ├── parser.py           # HTML content extraction
-│   ├── storage.py          # Data persistence
-│   └── utils.py            # Utility functions
-├── data/                   # Output directory
-│   └── scraped/           # Scraped content (auto-created)
-│       ├── pages/         # Individual page JSON files
-│       ├── scraping_summary.json
-│       └── all_content.json
+├── scraper/                # Web scraping module
+│   ├── __init__.py
+│   ├── config.py
+│   ├── crawler.py
+│   ├── parser.py
+│   ├── storage.py
+│   └── utils.py
+├── vectordb/               # Vector database module
+│   ├── __init__.py
+│   ├── config.py
+│   ├── chunker.py         # Text chunking logic
+│   ├── database.py        # PostgreSQL + pgvector operations
+│   ├── builder.py         # Build vector DB from scraped content
+│   └── search.py          # Semantic search interface
+├── api/                    # FastAPI application
+│   ├── __init__.py
+│   ├── main.py            # API endpoints
+│   └── models.py          # Pydantic models
+├── scraper/output/         # Scraped content (auto-created)
+│   ├── pages/
+│   ├── scraping_summary.json
+│   └── all_content.json
 ├── logs/                   # Log files (auto-created)
-├── main.py                 # CLI entry point
-├── pyproject.toml         # Project configuration
-└── README.md              # This file
+├── main.py                 # Scraper CLI entry point
+├── build_vectordb.py       # Build vector database
+├── test_search.py          # Test semantic search
+├── start_api.py            # Start FastAPI server
+├── .env.example            # Environment template
+├── pyproject.toml          # Project configuration
+├── requirements.txt        # Python dependencies
+├── README.md               # This file
+└── SETUP_VECTORDB.md       # Vector DB setup guide
 ```
 
 ### Key Components
 
-1. **Crawler** (`crawler.py`): Orchestrates the entire scraping process
+#### Scraper Module
+1. **Crawler** (`crawler.py`): Orchestrates web scraping process
 2. **Parser** (`parser.py`): Extracts meaningful content from HTML
-3. **Storage** (`storage.py`): Manages JSON output and file organization
-4. **Config** (`config.py`): Centralized configuration with validation
-5. **Utils** (`utils.py`): URL handling, text cleaning, and helpers
+3. **Storage** (`storage.py`): Manages JSON output
+4. **Config** (`config.py`): Centralized configuration
+5. **Utils** (`utils.py`): URL handling and text cleaning
+
+#### Vector Database Module
+1. **Chunker** (`chunker.py`): Splits text into semantic chunks
+2. **Database** (`database.py`): PostgreSQL + pgvector operations
+3. **Builder** (`builder.py`): Converts scraped data to embeddings
+4. **Search** (`search.py`): High-level semantic search interface
+5. **Config** (`config.py`): Database and model configuration
+
+#### API Module
+1. **Main** (`main.py`): FastAPI application with endpoints
+2. **Models** (`models.py`): Pydantic request/response models
 
 ## 🚀 Quick Start
+
+### Complete Workflow
+
+**Step 1: Scrape Website**
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Scrape your target website
+python main.py https://example.com --max-pages 100
+```
+
+**Step 2: Setup PostgreSQL + pgvector**
+```bash
+# Install PostgreSQL and pgvector (see SETUP_VECTORDB.md for details)
+psql -U postgres -c "CREATE DATABASE replygrid;"
+psql -U postgres -d replygrid -c "CREATE EXTENSION vector;"
+
+# Configure environment
+cp .env.example .env
+# Edit .env and set DB_PASSWORD
+```
+
+**Step 3: Build Vector Database**
+```bash
+python build_vectordb.py
+```
+
+**Step 4: Test Search**
+```bash
+# Run test queries
+python test_search.py
+
+# Or interactive mode
+python test_search.py --interactive
+```
+
+**Step 5: Start API Server**
+```bash
+python start_api.py --reload
+```
+
+**Step 6: Query the API**
+```bash
+curl -X POST "http://localhost:8000/search" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What are your products?", "top_k": 3}'
+```
+
+---
+
+## 📚 Detailed Usage
+
+### 1. Web Scraping
 
 ### Prerequisites
 
@@ -359,15 +445,143 @@ tail -f logs/scraper.log
 - Do not scrape personal or sensitive data
 - Check with website owners when in doubt
 
-## 🔮 Next Steps (Future Development)
+## 🧠 Vector Database & Semantic Search
 
-This is **Step 1** of the ReplyGrid AI Support System. Future steps include:
+After scraping content, you can build a vector database for semantic search:
 
-1. ✅ **Step 1: Website Scraping** ← YOU ARE HERE
-2. ⏳ **Step 2: Text Chunking & Processing**
-3. ⏳ **Step 3: Vector Database Integration**
-4. ⏳ **Step 4: RAG Pipeline Implementation**
-5. ⏳ **Step 5: AI Model Integration**
+### Prerequisites
+
+- PostgreSQL 12+ with pgvector extension installed
+- See [SETUP_VECTORDB.md](SETUP_VECTORDB.md) for detailed installation instructions
+
+### Quick Setup
+
+1. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Setup database:**
+   ```bash
+   # Create database and enable pgvector
+   psql -U postgres -c "CREATE DATABASE replygrid;"
+   psql -U postgres -d replygrid -c "CREATE EXTENSION vector;"
+   ```
+
+3. **Configure environment:**
+   ```bash
+   cp .env.example .env
+   # Edit .env and set your database password
+   ```
+
+4. **Build vector database:**
+   ```bash
+   python build_vectordb.py
+   ```
+
+### Test Semantic Search
+
+```bash
+# Run predefined test queries
+python test_search.py
+
+# Or interactive mode
+python test_search.py --interactive
+```
+
+### Start FastAPI Server
+
+```bash
+# Development mode with auto-reload
+python start_api.py --reload
+
+# Or directly with uvicorn
+uvicorn api.main:app --reload
+```
+
+API will be available at:
+- **Base URL**: http://localhost:8000
+- **Documentation**: http://localhost:8000/docs
+- **Health Check**: http://localhost:8000/health
+
+### API Endpoints
+
+#### `POST /search` - Semantic Search
+```bash
+curl -X POST "http://localhost:8000/search" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What are the admission requirements?",
+    "top_k": 3,
+    "min_similarity": 0.3
+  }'
+```
+
+Response:
+```json
+{
+  "query": "What are the admission requirements?",
+  "results": [
+    {
+      "url": "https://example.com/admissions",
+      "title": "Admissions",
+      "chunk_text": "Admission requirements include...",
+      "similarity": 0.87,
+      "metadata": {...}
+    }
+  ],
+  "count": 3
+}
+```
+
+#### `GET /search` - Simple Query
+```bash
+curl "http://localhost:8000/search?q=admission%20requirements&top_k=3"
+```
+
+#### `GET /health` - Health Check
+```bash
+curl http://localhost:8000/health
+```
+
+#### `GET /stats` - Database Statistics
+```bash
+curl http://localhost:8000/stats
+```
+
+## 🏗️ Complete Architecture
+
+### Vector Database Pipeline
+
+```
+Scraped Content (JSON)
+        ↓
+Text Chunking (500 chars, 50 overlap)
+        ↓
+Embedding Generation (all-MiniLM-L6-v2)
+        ↓
+PostgreSQL + pgvector Storage
+        ↓
+FastAPI + Semantic Search
+```
+
+### Technology Stack
+
+- **Web Scraping**: requests, BeautifulSoup4, lxml
+- **Vector Database**: PostgreSQL + pgvector extension
+- **Embeddings**: sentence-transformers (all-MiniLM-L6-v2)
+- **API Framework**: FastAPI, uvicorn, pydantic
+- **Search**: Cosine similarity with IVFFlat indexing
+
+## 🔮 Project Roadmap
+
+This is the ReplyGrid AI Support System development progress:
+
+1. ✅ **Step 1: Website Scraping** - Complete
+2. ✅ **Step 2: Vector Database** - Complete
+3. ✅ **Step 3: Semantic Search API** - Complete
+4. ⏳ **Step 4: RAG Pipeline Enhancement**
+5. ⏳ **Step 5: AI Model Integration (OpenAI/Anthropic)**
 6. ⏳ **Step 6: Website Chat Widget**
 7. ⏳ **Step 7: Telegram Bot Integration**
 
