@@ -3,6 +3,7 @@ Vector search functionality for querying the database.
 """
 
 import logging
+import re
 from typing import List, Dict, Optional
 from sentence_transformers import SentenceTransformer
 
@@ -38,7 +39,7 @@ class VectorSearch:
         self, 
         query: str, 
         top_k: Optional[int] = None,
-        min_similarity: float = 0.0
+        min_similarity: float = 0.2
     ) -> List[Dict]:
         """
         Search for relevant documents.
@@ -62,13 +63,48 @@ class VectorSearch:
         )
         
         # Search database
+        candidate_k = max(top_k * 3, top_k + 5)
         results = self.db.search_similar(
             query_embedding=query_embedding.tolist(),
-            top_k=top_k,
+            top_k=candidate_k,
             min_similarity=min_similarity
         )
-        
-        return results
+
+        return self._deduplicate_results(results, top_k)
+
+    def _deduplicate_results(self, results: List[Dict], top_k: int) -> List[Dict]:
+        """
+        Remove duplicate/noisy chunks before returning final top_k.
+        """
+        deduped: List[Dict] = []
+        seen = set()
+
+        for result in results:
+            chunk_text = (result.get('chunk_text') or '').strip()
+            if len(chunk_text) < 20:
+                continue
+
+            fingerprint = self._chunk_fingerprint(chunk_text)
+            key = (result.get('url', ''), fingerprint)
+
+            if key in seen:
+                continue
+
+            seen.add(key)
+            deduped.append(result)
+
+            if len(deduped) >= top_k:
+                break
+
+        return deduped
+
+    def _chunk_fingerprint(self, text: str) -> str:
+        """
+        Generate a stable chunk fingerprint for near-identical text dedup.
+        """
+        normalized = re.sub(r"\s+", " ", text.lower()).strip()
+        normalized = re.sub(r"[^a-z0-9\s]", "", normalized)
+        return normalized[:220]
     
     def close(self):
         """Close database connection."""

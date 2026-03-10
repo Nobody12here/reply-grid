@@ -10,7 +10,7 @@ class SearchRequest(BaseModel):
     """Request model for semantic search."""
     query: str = Field(..., description="Search query", min_length=1)
     top_k: int = Field(3, description="Number of results to return", ge=1, le=10)
-    min_similarity: float = Field(0.0, description="Minimum similarity threshold", ge=0.0, le=1.0)
+    min_similarity: float = Field(0.2, description="Minimum similarity threshold", ge=0.0, le=1.0)
 
 
 class DocumentResult(BaseModel):

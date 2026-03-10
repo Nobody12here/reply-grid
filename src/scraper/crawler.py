@@ -35,7 +35,7 @@ class WebsiteCrawler:
         
         # URL management
         self.visited_urls: Set[str] = set()
-        self.urls_to_visit: List[str] = [config.root_url]
+        self.urls_to_visit: List[str] = [normalize_url(config.root_url)]
         
         # Statistics
         self.pages_scraped = 0

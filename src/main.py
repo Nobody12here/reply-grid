@@ -68,7 +68,7 @@ Examples:
   python main.py https://example.com
   
   # Scrape up to 50 pages with custom output directory
-  python main.py https://example.com --max-pages 50 --output-dir custom_data
+  python main.py https://cust.edu.pk --max-pages 50 --output-dir ./src/scraper/output/
   
   # Scrape with verbose logging and faster requests
   python main.py https://example.com --verbose --delay 0.5

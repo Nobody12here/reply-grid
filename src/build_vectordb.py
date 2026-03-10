@@ -31,7 +31,7 @@ def main():
         db_port=5432,
         db_name="replygrid",
         db_user="postgres",
-        db_password="",  # Set your password here or use environment variable
+        db_password="admin",  # Set your password here or use environment variable
         model_name="all-MiniLM-L6-v2",
         chunk_size=500,
         chunk_overlap=50

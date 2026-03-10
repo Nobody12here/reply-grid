@@ -44,7 +44,7 @@ async def lifespan(app: FastAPI):
         db_port=int(os.getenv("DB_PORT", "5432")),
         db_name=os.getenv("DB_NAME", "replygrid"),
         db_user=os.getenv("DB_USER", "postgres"),
-        db_password=os.getenv("DB_PASSWORD", ""),
+        db_password=os.getenv("DB_PASSWORD", "admin"),
         model_name=os.getenv("MODEL_NAME", "all-MiniLM-L6-v2"),
         default_top_k=int(os.getenv("DEFAULT_TOP_K", "3"))
     )
@@ -184,7 +184,7 @@ async def search(request: SearchRequest):
 async def search_get(
     q: str,
     top_k: int = 3,
-    min_similarity: float = 0.0
+    min_similarity: float = 0.2
 ):
     """
     Semantic search endpoint (GET method).

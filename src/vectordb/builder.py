@@ -4,6 +4,7 @@ Vector database builder - converts scraped JSON to embeddings.
 
 import json
 import logging
+import re
 from pathlib import Path
 from typing import List, Dict
 from tqdm import tqdm
@@ -39,7 +40,9 @@ class VectorDatabaseBuilder:
         # Initialize chunker
         self.chunker = TextChunker(
             chunk_size=config.chunk_size,
-            chunk_overlap=config.chunk_overlap
+            chunk_overlap=config.chunk_overlap,
+            embedding_model=self.model,
+            model_name=config.model_name
         )
         
         # Initialize database
@@ -108,6 +111,7 @@ class VectorDatabaseBuilder:
         all_records = []
         all_chunks = []
         chunk_metadata = []
+        filtered_chunks = 0
         
         # Step 1: Chunk all documents
         logger.info("Chunking documents...")
@@ -124,6 +128,10 @@ class VectorDatabaseBuilder:
             chunks = self.chunker.chunk_text(content)
             
             for idx, chunk in enumerate(chunks):
+                if not self._is_quality_chunk(chunk):
+                    filtered_chunks += 1
+                    continue
+
                 all_chunks.append(chunk)
                 chunk_metadata.append({
                     'url': url,
@@ -134,6 +142,8 @@ class VectorDatabaseBuilder:
                 })
         
         logger.info(f"Created {len(all_chunks)} chunks")
+        if filtered_chunks:
+            logger.info(f"Filtered out {filtered_chunks} low-information chunks")
         
         # Step 2: Generate embeddings
         logger.info("Generating embeddings...")
@@ -162,3 +172,28 @@ class VectorDatabaseBuilder:
             })
         
         return all_records
+
+    def _is_quality_chunk(self, chunk: str) -> bool:
+        """
+        Basic quality gate to avoid indexing noisy fragments.
+        """
+        if not chunk:
+            return False
+
+        text = chunk.strip()
+        if len(text) < 40:
+            return False
+
+        alpha_chars = sum(1 for c in text if c.isalpha())
+        if alpha_chars < 20:
+            return False
+
+        alpha_ratio = alpha_chars / len(text)
+        if alpha_ratio < 0.45:
+            return False
+
+        unique_tokens = {token.lower() for token in re.findall(r"[A-Za-z]{2,}", text)}
+        if len(unique_tokens) < 4:
+            return False
+
+        return True

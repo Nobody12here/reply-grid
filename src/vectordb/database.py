@@ -166,7 +166,8 @@ class VectorDatabase:
         self, 
         query_embedding: List[float], 
         top_k: int = 3,
-        min_similarity: float = 0.0
+        min_similarity: float = 0.2,
+        probes: int = 20
     ) -> List[Dict]:
         """
         Search for similar documents using cosine similarity.
@@ -175,6 +176,7 @@ class VectorDatabase:
             query_embedding: Query vector
             top_k: Number of results to return
             min_similarity: Minimum similarity threshold (0-1)
+            probes: ivfflat probes for ANN recall (higher = better recall, slower)
             
         Returns:
             List of matching documents with similarity scores
@@ -185,6 +187,10 @@ class VectorDatabase:
         cur = self.conn.cursor()
         
         try:
+            # Increase ANN recall for ivfflat so relevant chunks are less likely to be missed.
+            normalized_probes = max(1, min(100, probes))
+            cur.execute("SET LOCAL ivfflat.probes = %s", (normalized_probes,))
+
             # Cosine similarity search using pgvector
             cur.execute("""
                 SELECT 
